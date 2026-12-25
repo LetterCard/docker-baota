@@ -323,7 +323,7 @@ README 只讲「是什么、怎么跑、设计核心的四条原则」；细节�
 
 > 本报告由 `.github/workflows/check.yml` 生成并注入 README，每次运行整体覆盖（不追加）。
 
-- 生成时间（UTC）：2026-12-24 23:12:47
+- 生成时间（UTC）：2026-12-25 23:10:38
 - 触发方式：schedule
 - 验证平台：linux/amd64（GitHub-hosted runner；arm64 不在本报告覆盖范围，由构建工作流在原生 ARM runner 上负责）
 - 验证脚本：`.github/scripts/check.sh published`
@@ -333,7 +333,7 @@ README 只讲「是什么、怎么跑、设计核心的四条原则」；细节�
 | 线 | 镜像 | 结果 |
 |---|---|---|
 | 12.x | `bugseeker/baota:12.0.0` | ✅ |
-| 13.x | `bugseeker/baota:13.2.0` | ❌ |
+| 13.x | `bugseeker/baota:13.2.0` | ✅ |
 
 ---
 
@@ -346,7 +346,7 @@ README 只讲「是什么、怎么跑、设计核心的四条原则」；细节�
 | 镜像 | `bugseeker/baota:12.0.0` |
 | 期望宝塔版本 | `12.0.0` |
 | 结果 | ✅ 通过 7 / 失败 0 |
-| 耗时 | 101s |
+| 耗时 | 104s |
 
 ###### 检查项
 
@@ -377,7 +377,7 @@ README 只讲「是什么、怎么跑、设计核心的四条原则」；细节�
 ==================================================================
 🚀 [entrypoint] 面板地址：http://<宿主机IP>:8888/***已脱敏***/login
 🚀 [entrypoint] 面板用户：baota
-🚀 [entrypoint] 面板口令：b94f1c058398
+🚀 [entrypoint] 面板口令：6648991829f1
 🚀 [entrypoint] root 口令：***已脱敏***（容器内 SSH 用）
 🚀 [entrypoint] 以上凭据只在首次启动时打印，请登录后立即修改
 🚀 [entrypoint] 数据层：/data（站点目录在 /data/www/wwwroot）
@@ -389,7 +389,51 @@ README 只讲「是什么、怎么跑、设计核心的四条原则」；细节�
 
 #### 13.x（13_version，13.2.0）
 
-_（该线未产出报告，见构建日志）_
+##### ✅ bugseeker/baota:13.2.0
+
+| 项 | 值 |
+|---|---|
+| 镜像 | `bugseeker/baota:13.2.0` |
+| 期望宝塔版本 | `13.2.0` |
+| 结果 | ✅ 通过 7 / 失败 0 |
+| 耗时 | 100s |
+
+###### 检查项
+
+- [x] 镜像拉取成功
+- [x] 首次启动（持久化挂载 + entrypoint + systemd + 面板就绪）
+- [x] PHP 扩展安装 + 编译链路可用（phpize→configure→make→加载 myext 成功）
+- [x] 门禁 core 通过
+- [x] 门禁 degrade 通过
+- [x] 门禁 upgrade 通过
+- [x] 门禁 restore 通过
+
+> 持久化 / 重建 / 版本护栏 / 只读降级 / 备份恢复等细节由 core、degrade、upgrade、restore 四套门禁覆盖
+> （本节只报它们的通过与否；逐项日志见该次运行的 CI 产物）。
+
+###### 首次启动日志（全新数据卷，已脱敏）
+
+```text
+⚙️ [init] pyenv 覆盖层已挂载：pip 包持久化，解释器随镜像更新
+💾 持久化层挂载
+├─ 系统层  /data/.system
+│   └── www/server
+├─ 数据层  /data/www
+├─ 覆盖层  /data/www/server/panel/pyenv（pip 包持久化，解释器随镜像）
+└─ 面板状态  /data/www/server/panel
+📦 面板代码：来自镜像层 /www/server/panel（不落持久化层）
+🚀 [entrypoint] 首次使用这份持久化数据，记录镜像版本 13.2.0
+🚀 [entrypoint] 首次启动，正在初始化面板端口、安全入口、面板账号与 root 口令
+==================================================================
+🚀 [entrypoint] 面板地址：http://<宿主机IP>:8888/***已脱敏***/login
+🚀 [entrypoint] 面板用户：baota
+🚀 [entrypoint] 面板口令：84765daefa87
+🚀 [entrypoint] root 口令：***已脱敏***（容器内 SSH 用）
+🚀 [entrypoint] 以上凭据只在首次启动时打印，请登录后立即修改
+🚀 [entrypoint] 数据层：/data（站点目录在 /data/www/wwwroot）
+==================================================================
+🚀 [entrypoint] 移交 systemd：/usr/sbin/init
+```
 
 ---
 <!-- DAILY-VERIFY-REPORT:END -->
