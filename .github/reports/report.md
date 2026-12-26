@@ -2,7 +2,7 @@
 
 > 本报告由 `.github/workflows/check.yml` 生成并注入 README，每次运行整体覆盖（不追加）。
 
-- 生成时间（UTC）：2026-12-25 23:10:38
+- 生成时间（UTC）：2026-12-26 22:18:49
 - 触发方式：schedule
 - 验证平台：linux/amd64（GitHub-hosted runner；arm64 不在本报告覆盖范围，由构建工作流在原生 ARM runner 上负责）
 - 验证脚本：`.github/scripts/check.sh published`
@@ -25,7 +25,7 @@
 | 镜像 | `bugseeker/baota:12.0.0` |
 | 期望宝塔版本 | `12.0.0` |
 | 结果 | ✅ 通过 7 / 失败 0 |
-| 耗时 | 104s |
+| 耗时 | 109s |
 
 #### 检查项
 
@@ -56,7 +56,7 @@
 ==================================================================
 🚀 [entrypoint] 面板地址：http://<宿主机IP>:8888/***已脱敏***/login
 🚀 [entrypoint] 面板用户：baota
-🚀 [entrypoint] 面板口令：6648991829f1
+🚀 [entrypoint] 面板口令：71f24ac99f09
 🚀 [entrypoint] root 口令：***已脱敏***（容器内 SSH 用）
 🚀 [entrypoint] 以上凭据只在首次启动时打印，请登录后立即修改
 🚀 [entrypoint] 数据层：/data（站点目录在 /data/www/wwwroot）
@@ -75,7 +75,7 @@
 | 镜像 | `bugseeker/baota:13.2.0` |
 | 期望宝塔版本 | `13.2.0` |
 | 结果 | ✅ 通过 7 / 失败 0 |
-| 耗时 | 100s |
+| 耗时 | 114s |
 
 #### 检查项
 
@@ -106,7 +106,7 @@
 ==================================================================
 🚀 [entrypoint] 面板地址：http://<宿主机IP>:8888/***已脱敏***/login
 🚀 [entrypoint] 面板用户：baota
-🚀 [entrypoint] 面板口令：84765daefa87
+🚀 [entrypoint] 面板口令：452ab7ae9e19
 🚀 [entrypoint] root 口令：***已脱敏***（容器内 SSH 用）
 🚀 [entrypoint] 以上凭据只在首次启动时打印，请登录后立即修改
 🚀 [entrypoint] 数据层：/data（站点目录在 /data/www/wwwroot）
