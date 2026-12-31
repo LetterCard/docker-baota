@@ -29,8 +29,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN wget -O /install.sh "${INSTALL_URL}" \
+    && PANEL_CLOUD_URL=$(printf '%s' "${INSTALL_URL}" | awk -F/ '{print $1"//"$3}') \
+    && sed -i "s|http://www.example.com|${PANEL_CLOUD_URL}|g" /install.sh \
     && bash /install.sh -y --ssl-disable \
     && rm -f /install.sh \
+    && { /etc/init.d/bt stop >/dev/null 2>&1 || true; } \
     && tar -czf /www.tar.gz -C / www \
     && rm -rf /www
 

@@ -4,7 +4,7 @@ SHELL := /bin/bash
 LINE_ROW := $(shell awk -v q="$(LINE)" '/^\#  [0-9]+_version /{sub(/^\#  /,""); if ($$1==q || $$2==q) {print; exit}}' .github/workflows/build.yml)
 LINE_URL := $(word 4,$(LINE_ROW))
 LINE_BASE_IMAGE := $(word 7,$(LINE_ROW))
-LINE_VER := $(shell v=$(word 3,$(LINE_ROW)); [ -n "$$v" ] && tr -d '[:space:]' < "$$v")
+LINE_VER := $(word 3,$(LINE_ROW))
 .PHONY: help init build up down logs ps exec
 
 help: ## 显示帮助

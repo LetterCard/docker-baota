@@ -2,9 +2,9 @@ name: 📦 发布：构建并发布镜像
 
 # ==============================================================================
 #  📋 线声明表（12/13 的唯一真源；pro 见下方 pro 输入，不在此表）
-#  line       display version                    install                                            probe  tag    base
-#  12_version 12.x    image/versions/12/VERSION  https://download.bt.cn/install/installStable_12.sh  banner exact  debian:12
-#  13_version 13.x    image/versions/13/VERSION  https://download.bt.cn/install/install_panel.sh     zip    latest debian:12
+#  line       display version install                                            probe  tag    base
+#  12_version 12.x    12.0.0  https://download.bt.cn/install/installStable_12.sh  banner exact  debian:12
+#  13_version 13.x    13.2.0  https://download.bt.cn/install/install_panel.sh     zip    latest debian:12
 #  字段：line display version install probe(banner/zip) tag(exact/latest) base
 #  改线只改上面两行；prep 与 write_back 都从本头部读取。
 # ==============================================================================
@@ -106,13 +106,12 @@ jobs:
             emit_matrix 'pro_version' 'pro' "$v" "${PRO_INSTALL_URL}" "$b" 'pro' '不回写（pro 专业版）'
             echo "🧩 pro 专业版：版本 ${v}，标签固定 :pro，不回写版本记录"
           else
-            while read -r line display vfile url probe tag base; do
+            while read -r line display ver url probe tag base; do
               [ -n "${line:-}" ] || continue
               if [ "${SELECT}" != 'all' ] && [ "${SELECT}" != "${line}" ]; then continue; fi
-              [ -f "${vfile}" ] || { echo "::error::版本文件不存在：${vfile}"; exit 1; }
-              cur=$(tr -d '[:space:]' < "${vfile}")
+              cur="${ver}"
               printf '%s' "$cur" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
-                || { echo "::error::${vfile} 不是 x.y.z 形态：${cur}"; exit 1; }
+                || { echo "::error::${line} 头部版本不是 x.y.z 形态：${cur}"; exit 1; }
               target="${cur}"; changed=false; probe_out=''
               case "${probe}" in
                 banner) probe_out=$(banner_ver "${url}") ;;
@@ -326,14 +325,14 @@ jobs:
           VER: ${{ matrix.version }}
         run: |
           set -euo pipefail
-          FILE=$(grep -E '^#  [0-9]+_version[[:space:]]' .github/workflows/build.yml \
-                 | sed 's/^#  //' | awk -v l="$LINE" '$1==l {print $3; exit}')
-          [ -n "$FILE" ] || { echo "::error::build.yml 头部线表无此线：$LINE"; exit 1; }
-          [ "$(tr -d '[:space:]' < "$FILE")" = "$VER" ] && { echo '版本已是最新，无需回写'; exit 0; }
-          printf '%s\n' "$VER" > "$FILE"
+          row=$(grep -E "^#  ${LINE}[[:space:]]" .github/workflows/build.yml | head -1 || true)
+          [ -n "$row" ] || { echo "::error::build.yml 头部线表无此线：$LINE"; exit 1; }
+          cur=$(echo "$row" | awk '{print $4}')
+          [ "$cur" = "$VER" ] && { echo '版本已是最新，无需回写'; exit 0; }
+          sed -i -E "s|^(#  ${LINE}[[:space:]]+[^[:space:]]+[[:space:]]+)[0-9]+\.[0-9]+\.[0-9]+([[:space:]])|\\1${VER}\\2|" .github/workflows/build.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "$FILE"
+          git add .github/workflows/build.yml
           git commit -m "chore: 回写 $LINE 已发布版本 $VER"
           for i in 1 2 3; do
             git pull --rebase origin main && git push origin main && exit 0
