@@ -33,8 +33,9 @@ RUN wget -O /install.sh "${INSTALL_URL}" \
     && sed -i "s|http://www.example.com|${PANEL_CLOUD_URL}|g" /install.sh \
     && bash /install.sh -y --ssl-disable \
     && rm -f /install.sh \
-    && { /etc/init.d/bt stop >/dev/null 2>&1 || true; } \
-    && tar -czf /www.tar.gz -C / www \
+    && { bt 2 >/dev/null 2>&1 || true; sleep 3; } \
+    && { tar -czf /www.tar.gz -C / www || [ "$?" -eq 1 ]; } \
+    && tar -tzf /www.tar.gz >/dev/null 2>&1 \
     && rm -rf /www
 
 COPY image/entrypoint.sh /entrypoint.sh

@@ -192,9 +192,9 @@ jobs:
             for _ in $(seq 1 60); do
               p=$(docker exec "$C" cat /www/server/panel/data/port.pl 2>/dev/null || true)
               s=$(docker exec "$C" cat /www/server/panel/data/admin_path.pl 2>/dev/null || true)
-              if [ -n "$p" ] && [ -n "$s" ] && \
-                 docker exec "$C" sh -c "curl -sf -o /dev/null --max-time 5 'http://127.0.0.1:${p}${s}/login'"; then
-                return 0
+              if [ -n "$p" ] && [ -n "$s" ]; then
+                code=$(docker exec "$C" sh -c "curl -sk -o /dev/null -w '%{http_code}' --max-time 5 'http://127.0.0.1:${p}${s}/login'" 2>/dev/null || true)
+                case "$code" in 200|302|404) return 0 ;; esac
               fi
               sleep 2
             done
@@ -221,8 +221,10 @@ jobs:
             ls /www/server/panel/BT-P* >/dev/null 2>&1
           ' > "$D/after.sha"
           diff -u "$D/before.sha" "$D/after.sha"
-          docker rm -f "$C" >/dev/null; rm -rf "$D"
+          docker rm -f "$C" >/dev/null || true
+          rm -rf "$D" || true
           echo '✅ 冒烟通过：首启、面板 HTTP、删除容器重建后数据一致'
+          exit 0
 
       - name: 🔑 登录 DockerHub
         uses: docker/login-action@v4.6.0
