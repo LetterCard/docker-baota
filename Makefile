@@ -13,6 +13,7 @@ help: ## 显示帮助
 
 init: ## 首次初始化 ./data/www（从镜像导出 /www，仅需一次）
 	@mkdir -p data/www
+	@docker rm -f baota-init-tmp >/dev/null 2>&1 || true
 	@docker create --name baota-init-tmp "$(IMAGE)" >/dev/null
 	@docker cp baota-init-tmp:/www.tar.gz .tmp-www.tar.gz
 	@docker rm -f baota-init-tmp >/dev/null

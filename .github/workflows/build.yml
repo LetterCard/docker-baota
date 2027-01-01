@@ -188,13 +188,14 @@ jobs:
             docker run -d --name "$C" -v "$D/www:/www" baota:candidate >/dev/null
           }
           ready() {
-            local p s
+            local p s code
+            local ua='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
             for _ in $(seq 1 60); do
               p=$(docker exec "$C" cat /www/server/panel/data/port.pl 2>/dev/null || true)
               s=$(docker exec "$C" cat /www/server/panel/data/admin_path.pl 2>/dev/null || true)
               if [ -n "$p" ] && [ -n "$s" ]; then
-                code=$(docker exec "$C" sh -c "curl -sk -o /dev/null -w '%{http_code}' --max-time 5 'http://127.0.0.1:${p}${s}/login'" 2>/dev/null || true)
-                case "$code" in 200|302|404) return 0 ;; esac
+                code=$(docker exec "$C" sh -c "curl -sk -A '$ua' -o /dev/null -w '%{http_code}' --max-time 5 'http://127.0.0.1:${p}${s}'" 2>/dev/null || true)
+                case "$code" in 200|302) return 0 ;; esac
               fi
               sleep 2
             done

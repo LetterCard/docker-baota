@@ -27,10 +27,10 @@ services:
 
     environment:
       TZ: Asia/Shanghai
-      # 下面 4 项仅首次启动（无初始化标记）生效；留空 = 默认值，凭据只在首启日志打印一次
-      PANEL_USER: ""          # 面板用户名；留空 = baota
+      # 前 3 项仅首次启动（无初始化标记）生效；留空 = 默认值，凭据只在首启日志打印一次
+      PANEL_USER: ""          # 面板用户名；留空 = baota；需 ≥5 位且不能是 admin/root
       PANEL_PASSWORD: ""      # 面板口令；留空 = 随机 12 位十六进制
-      PANEL_SAFE_PATH: ""     # 安全入口；留空 = 随机 8 位十六进制（登录地址 /<入口>/login）
+      PANEL_SAFE_PATH: ""     # 安全入口；留空 = 随机 8 位十六进制（登录地址 /<入口>）
       ROOT_PASSWORD: ""       # 每次启动生效；留空 = root 锁定，SSH 22 默认不映射
 
     volumes:
@@ -44,9 +44,9 @@ services:
       # 默认关闭，按需开启：
       # - "3306:3306"
 
-    # 探活命令绝不出现面板进程名字面量，用 BT-P* glob + curl -sf
+    # 探活：面板端口监听且登录页 HTTP 可达（UA ≥24 位，面板 WAF 会拒绝 curl 默认 UA）
     healthcheck:
-      test: ["CMD-SHELL", "ls /www/server/panel/BT-P* >/dev/null 2>&1 && p=$$(cat /www/server/panel/data/port.pl 2>/dev/null) && s=$$(cat /www/server/panel/data/admin_path.pl 2>/dev/null) && curl -sk -i --max-time 5 \"http://127.0.0.1:$${p}$${s}/login\" | grep -Eq '(200|302|404)'"]
+      test: ["CMD-SHELL", "ls /www/server/panel/BT-P* >/dev/null 2>&1 && p=$$(cat /www/server/panel/data/port.pl 2>/dev/null) && s=$$(cat /www/server/panel/data/admin_path.pl 2>/dev/null) && curl -sk -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' -o /dev/null -w '%{http_code}' --max-time 5 \"http://127.0.0.1:$${p}$${s}\" | grep -Eq '^(200|302)$'"]
       interval: 30s
       timeout: 10s
       retries: 5

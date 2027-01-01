@@ -54,10 +54,10 @@ BAOTA_IMAGE=bugseeker/baota:12.0.0 docker compose up -d
 
 ## 安全
 
-- 首启随机生成面板口令、安全入口并覆盖构建期占位值，凭据只在首次启动日志打印一次。
+- 首启随机生成面板口令、安全入口并覆盖构建期占位值，凭据只在首次启动日志打印一次；用户名/口令/入口可在 `docker-compose.yml` 里用 `PANEL_USER`（≥5 位且不能是 `admin`/`root`）、`PANEL_PASSWORD`、`PANEL_SAFE_PATH` 指定，仅首启生效。
 - 默认只映射面板 `8888`、phpMyAdmin `888`、站点 `8880/8443`；SSH/MySQL/FTP 默认不开放。
 - `ROOT_PASSWORD` 留空时 root 保持锁定；设置后每次启动按变量重设（不落 `/www`，因此重建容器仍生效）。SSH `22` 默认不映射，建议仅在调试时开放。
-- 保留 `mem_limit` 与 Docker 日志轮转；健康检查用 `BT-P*` glob 与 `curl -sk -i | grep -Eq '(200|302|404)'`（对齐官方判据），不出现面板进程名字面量。
+- 保留 `mem_limit` 与 Docker 日志轮转；健康检查用 `BT-P*` glob + 浏览器 UA 请求 `http://127.0.0.1:<端口><入口>`，只认 `200/302`（面板 WAF 会拒绝 `curl` 默认 UA），不出现面板进程名字面量。
 
 ## 构建与发布
 
